@@ -84,6 +84,22 @@ describe('profile dialects', () => {
     ])
   })
 
+  it('bwrap binds each configured host device into the fresh /dev with --dev-bind-try', () => {
+    // A device the host lacks is skipped by the -try variant, so one profile
+    // serves machines with and without a GPU.
+    expect(bwrapProfileArgs(RO, { bindDevices: ['/dev/kfd', '/dev/dri'] })).toEqual([
+      '--ro-bind', '/', '/', '--dev', '/dev',
+      '--dev-bind-try', '/dev/kfd', '/dev/kfd',
+      '--dev-bind-try', '/dev/dri', '/dev/dri',
+      '--unshare-pid', '--proc', '/proc', '--die-with-parent',
+    ])
+  })
+
+  it('bwrap without configured devices leaves the minimal /dev untouched', () => {
+    expect(bwrapProfileArgs(RO, { bindDevices: [] })).toEqual(bwrapProfileArgs(RO))
+    expect(bwrapProfileArgs(RO)).not.toContain('--dev-bind-try')
+  })
+
   it('landlock read-only: readable tree plus a writable /dev/null, nothing else', () => {
     // /dev/null specifically, NOT /dev: a whole-/dev grant would let confined
     // commands write real host paths beneath it (/dev/shm) under read-only.
@@ -154,6 +170,36 @@ describe('profile dialects', () => {
     const grant = `(subpath "${realpathSync(tmpdir())}")`
     expect(profile).toContain(grant)
     expect(profile.split(grant)).toHaveLength(2)
+  })
+})
+
+describe('bindDevices config', () => {
+  it('the bwrap wrap binds the configured devices beside the fresh /dev', async () => {
+    const { sandbox } = await setup({ bindDevices: ['/dev/kfd', '/dev/dri'] }, { platform: 'linux', probeBwrap: () => true })
+    const confined = await sandbox.confine(['true'], WW)
+    expect(confined.argv).toEqual([
+      'bwrap', ...bwrapProfileArgs(WW, { bindDevices: ['/dev/kfd', '/dev/dri'] }), '--', 'true',
+    ])
+  })
+
+  it('an operator runnerCommand profile carries the same device binds', async () => {
+    const { sandbox } = await setup({
+      runnerCommand: ['fake-runner'],
+      runnerFailureSignatures: ['fake-runner: profile rejected'],
+      bindDevices: ['/dev/kfd'],
+    })
+    const confined = await sandbox.confine(['true'], RO)
+    expect(confined.argv).toEqual([
+      'fake-runner', ...bwrapProfileArgs(RO, { bindDevices: ['/dev/kfd'] }), '--', 'true',
+    ])
+  })
+
+  it.each(['dev/kfd', '', '/dev/kfd\0'])('rejects %j as a device path', async (device) => {
+    await expect(setup({ bindDevices: [device] })).rejects.toThrow('bindDevices entries must be absolute paths')
+  })
+
+  it('rejects duplicate device paths instead of stacking identical mounts', async () => {
+    await expect(setup({ bindDevices: ['/dev/kfd', '/dev/kfd'] })).rejects.toThrow('bindDevices entries must be unique')
   })
 })
 

@@ -45,6 +45,7 @@ Load the sandbox service and mount the provider; the defaults below are the sele
 | `runnerCommand` | `[]` | Custom runner argv; bwrap-compatible profile arguments are appended, full enforcement is asserted, and built-in selection and probes are skipped |
 | `runnerFailureSignatures` | `[]` | Case-insensitive stderr substrings identifying the custom runner's own failure dialect; required with `runnerCommand` |
 | `probeTimeoutMs` | `5,000` | Timeout for each functional probe of a competing runner candidate |
+| `bindDevices` | `[]` | Host device paths bound into bwrap's fresh `/dev` with device access (for example `/dev/kfd` and `/dev/dri` for GPU work); each is `--dev-bind-try`, so a host without the node still starts the profile. Ignored by the Landlock and Seatbelt dialects |
 
 The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-sandbox-local) is the exhaustive source for every accepted field and its JSDoc.
 

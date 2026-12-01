@@ -8,13 +8,28 @@ import { grantArgs as landlockGrantArgs } from '@deepseek-ai/node-addon-system/l
 import { workspaceWritableRoots, writableRoots } from '@deepseek-ai/dsh-sandbox'
 import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 
+/** Optional mount additions for the bwrap dialect. */
+export interface BwrapProfileOptions {
+  /**
+   * Host device paths bound into bwrap's fresh `/dev` with device access, each
+   * used as both source and destination (for example `/dev/kfd` and `/dev/dri`
+   * for GPU work). `--dev-bind-try` skips a path the host does not have, so one
+   * profile serves machines with and without the device. Absent or empty leaves
+   * bwrap's minimal `/dev` untouched.
+   */
+  bindDevices?: readonly string[]
+}
+
 /**
  * Build the bwrap profile arguments for one file-effect policy.
  * @param policy - file-effect policy to express as bwrap mounts.
+ * @param options - optional host device binds added after the fresh `/dev`.
  * @returns profile arguments before the trailing separator and command argv.
  */
-export function bwrapProfileArgs(policy: SandboxPolicy): string[] {
-  const args = ['--ro-bind', '/', '/', '--dev', '/dev', '--unshare-pid', '--proc', '/proc', '--die-with-parent']
+export function bwrapProfileArgs(policy: SandboxPolicy, options: BwrapProfileOptions = {}): string[] {
+  const args = ['--ro-bind', '/', '/', '--dev', '/dev']
+  for (const device of options.bindDevices ?? []) args.push('--dev-bind-try', device, device)
+  args.push('--unshare-pid', '--proc', '/proc', '--die-with-parent')
   if (policy.mode === 'workspace-write') {
     args.push('--tmpfs', '/tmp')
     for (const root of workspaceWritableRoots(policy)) args.push('--bind', root, root)

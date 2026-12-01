@@ -48,6 +48,37 @@ export type Config = z.infer<typeof Config>
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-action-cards -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-advisor -->
+<a id="deepseek-aidsh-advisor"></a>
+
+## `@deepseek-ai/dsh-advisor`
+
+- `inject`: `commands` · `llm`
+- `source`: [`packages/experimental/advisor/src/index.ts:29`](../packages/experimental/advisor/src/index.ts)
+
+```ts config-catalog
+/** Advisor configuration; all fields optional, defaults are conservative. */
+export interface AdvisorConfig {
+  /** Master switch; also toggled at runtime with `/advisor on|off`. */
+  enabled: boolean
+  /** Provider route for the reviewer. */
+  provider: string
+  /** Reviewer model. Keep it a different family from the primary where possible. */
+  model: string
+  /** Reasoning effort for the reviewer; empty keeps the route default. */
+  effort: string
+  /** Only review turns with at least this many tool calls. */
+  minTools: number
+  /** Soft cap on the rendered transcript. */
+  maxChars: number
+  /** Hard timeout for the reviewer call. */
+  timeoutMs: number
+  /** Delivery mode: async (followup after the turn) is the only one implemented. */
+  mode: 'async'
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-advisor -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-agent-default-model -->
 <a id="deepseek-aidsh-agent-default-model"></a>
 
@@ -3049,7 +3080,7 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-sandbox-local`
 
-- `source`: [`packages/sandbox/sandbox-local/src/index.ts:63`](../packages/sandbox/sandbox-local/src/index.ts)
+- `source`: [`packages/sandbox/sandbox-local/src/index.ts:64`](../packages/sandbox/sandbox-local/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config. All optional — `static Config` supplies the defaults. */
@@ -3074,6 +3105,14 @@ export interface Config {
   runnerFailureSignatures?: string[]
   /** Positive timeout for each functional probe; zero would mean unbounded to Node. */
   probeTimeoutMs?: number
+  /**
+   * Host device paths bound into bwrap's fresh `/dev` with device access, each
+   * used as both source and destination (for example `/dev/kfd` and `/dev/dri`
+   * for GPU work). `--dev-bind-try` skips a path the host does not have, so the
+   * same profile serves machines with and without the device. Unset binds
+   * nothing; the Landlock and Seatbelt dialects ignore this field.
+   */
+  bindDevices?: string[]
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-sandbox-local -->
@@ -5272,6 +5311,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-cua` | — | [`packages/experimental/cua/src/index.ts`](../packages/experimental/cua/src/index.ts) |
 | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | — | [`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../packages/llm/deepseek-llm-api-extensions/src/index.ts) |
 | `@deepseek-ai/dsh-deliverable-file-references` | `systemPrompt` | [`packages/deliverables/deliverable-file-references/src/index.ts`](../packages/deliverables/deliverable-file-references/src/index.ts) |
+| `@deepseek-ai/dsh-end-of-turn` | `commands` · `sessionQuery` | [`packages/experimental/end-of-turn/src/index.ts`](../packages/experimental/end-of-turn/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-auto-review` | `approval` · `llm` · `permissionPresets` · `sessions` · `tools` · `workingDirectory` | [`packages/experimental/auto-review/src/index.ts`](../packages/experimental/auto-review/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-client-ui-claude-code-mods` | — | [`packages/experimental/client-ui-claude-code-mods/src/index.ts`](../packages/experimental/client-ui-claude-code-mods/src/index.ts) |
 | `@deepseek-ai/dsh-experimental-client-ui-stats` | — | [`packages/experimental/client-ui-stats/src/index.ts`](../packages/experimental/client-ui-stats/src/index.ts) |
