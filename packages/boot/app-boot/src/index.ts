@@ -955,7 +955,9 @@ const FIBER_DISPOSED = 4 as FiberState.DISPOSED
  *
  * The list is global rather than profile metadata. Missing or disabled ids do
  * not affect startup; an enabled listed entry must activate. The list covers
- * shared Agent execution, application endpoints, and Web bootstrap/transport.
+ * shared Agent execution, application endpoints, Web bootstrap/transport, and
+ * the terminal surface: without it nothing paints, so a failed or delayed
+ * mount would otherwise idle silently.
  */
 const requiredStartupEntryIds = new Set<string>([
   'agent-loop',
@@ -968,6 +970,11 @@ const requiredStartupEntryIds = new Set<string>([
   'headless-runner',
   'acp',
   'sdk-jsonrpc-server',
+  // The terminal UI bundle. A profile that installs it without the dsh-tui
+  // entry enabled (headless, web) is unaffected: an absent or disabled entry
+  // is ignored, and the entry is active in a web host, which merely has the
+  // bundle installed.
+  'dsh-tui',
 ])
 
 /** Render plugin stacks, nested causes, and aggregate member failures once per error. */

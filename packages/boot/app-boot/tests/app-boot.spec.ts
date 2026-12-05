@@ -617,6 +617,7 @@ describe('auditStartupEntries', () => {
     'headless-runner',
     'acp',
     'sdk-jsonrpc-server',
+    'dsh-tui',
   ]
 
   interface FakeEntry {
